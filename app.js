@@ -250,7 +250,7 @@ function renderToday() {
   if (nr && !p.pauseWeight) {
     const idx = state.rewards.filter(r => r.type === 'weight').sort((a, b) => b.threshold - a.threshold).indexOf(nr) + 1;
     const togo = st.value != null ? st.value - nr.threshold : null;
-    h += `<section class="card sage" aria-label="Next reward"><div class="reward"><div class="ic" aria-hidden="true">${rewardIcon(nr)}</div><div class="body">
+    h += `<section class="card peach" aria-label="Next reward"><div class="reward"><div class="ic" aria-hidden="true">${rewardIcon(nr)}</div><div class="body">
       <p class="eyebrow">Next reward</p><p class="title">${esc(nr.title)}</p>
       <p class="small">${hidden() ? `Milestone ${idx}` : `At ${W(nr.threshold)}`}${togo != null && togo > 0 && !hidden() ? ` · about ${Wdelta(togo)} to go` : ''}</p></div></div></section>`;
   } else if (p.pauseWeight) {
@@ -681,7 +681,7 @@ function toast(msg, withUndo) {
 function confetti() {
   if (reduced()) return;
   const box = document.createElement('div'); box.className = 'confetti'; box.setAttribute('aria-hidden', 'true');
-  const colors = ['#D29AA2', '#9DB39A', '#C6A06A', '#F6E4E5', '#9E5560', '#E5EDE1'];
+  const colors = ['#B38D97', '#D5ACA9', '#EBCFB2', '#C5BAAF', '#603140', '#F4E2DF'];
   box.innerHTML = Array.from({ length: 60 }, () => `<i style="left:${Math.random() * 100}%;background:${colors[Math.floor(Math.random() * colors.length)]};animation-delay:${Math.random() * .6}s;animation-duration:${1.6 + Math.random() * 1.4}s"></i>`).join('');
   document.body.appendChild(box); setTimeout(() => box.remove(), 3400);
 }

@@ -94,7 +94,7 @@ The hosted copy only changes when you push new files. When you change any file t
 ## Files
 
 ```
-index.html            page shell and all styles (dusty rose, cream, sage; light and dark)
+index.html            page shell and all styles (mauve, dusty pink, peach cream, taupe, plum; light and dark)
 app.js                views, events, dialogs, celebrations, reminders
 core.js               the rules (no DOM, used by the page and the tests)
 sw.js                 offline cache
