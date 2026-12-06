@@ -179,6 +179,18 @@ const server = http.createServer((req, res) => {
   ok((await page.locator('#tabbar button').count()) === 5 && (await S()).weights.length === 3, 'app and data load offline');
   await ctx.setOffline(false);
 
+  console.log('Version');
+  await page.click('#tabbar >> text=Settings'); await openAcc('about');
+  const ver = await page.evaluate(() => window.APP_VERSION.version);
+  ok(/^\d+\.\d+\.\d+$/.test(ver) && (await page.locator('.vnum').innerText()) === ver, 'version shown in Settings');
+  ok((await page.evaluate(() => caches.keys())).includes('p150-' + ver), 'offline cache is named after the version');
+  await page.evaluate(() => localStorage.setItem('p150:seenVersion', '0.9.0'));
+  await page.reload(); await page.waitForSelector('text=Updated to ' + ver, { timeout: 3000 }).catch(() => {});
+  ok(await page.locator('text=Updated to ' + ver).count() === 1, '“What’s new” appears once after an update');
+  await page.keyboard.press('Escape');
+  await page.reload(); await page.waitForTimeout(900);
+  ok(await page.locator('text=Updated to ' + ver).count() === 0, '…and not again');
+
   console.log('Demo mode');
   await page.click('#tabbar >> text=Settings'); await openAcc('demo');
   await page.click('text=Explore demo data');

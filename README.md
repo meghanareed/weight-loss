@@ -81,7 +81,15 @@ If Playwright's browser is somewhere else, set `PW_CHROMIUM=/path/to/chromium`.
 2. Open `https://<user>.github.io/weight-loss/` on your phone (the address is case-sensitive and can take a minute to appear).
 3. Choose **Share → Add to Home Screen**. From then on it works offline.
 
-The hosted copy only changes when you push new files. When you change any file the app uses, bump `VERSION` in `sw.js` so phones pick up the update.
+The hosted copy only changes when you push new files.
+
+### Versions
+
+The version is set in [`version.js`](version.js). You can see it in **Settings → About & privacy** and at the bottom of Settings, along with a **Check for updates** button.
+
+- After an update, the app shows "What's new" once the next time it's opened.
+- `sw.js` names the offline cache after the version, so phones download the new files.
+- **When you change any file the app uses,** bump `version`, set `date` and add a line to `changes` in `version.js`. Use 1.2.1 for small fixes and 1.3.0 for new features.
 
 ## Your data and privacy
 
@@ -94,6 +102,7 @@ The hosted copy only changes when you push new files. When you change any file t
 ## Files
 
 ```
+version.js            version number and change notes (bump on every update)
 index.html            page shell and all styles (mauve, dusty pink, peach cream, taupe, plum; light and dark)
 app.js                views, events, dialogs, celebrations, reminders
 core.js               the rules (no DOM, used by the page and the tests)

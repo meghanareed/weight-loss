@@ -6,6 +6,8 @@
  */
 'use strict';
 const C = window.Core;
+const V = window.APP_VERSION || { version: 'dev', date: '', changes: [] };
+const SEEN_KEY = 'p150:seenVersion';
 
 /* ═════════════════════ storage ═════════════════════ */
 const KEY = 'p150:data', DEMO_KEY = 'p150:demo', MODE_KEY = 'p150:mode';
@@ -640,11 +642,15 @@ function renderSettings() {
     ? `<p class="small" style="margin-bottom:10px">You're viewing <b>sample data</b>. Your real profile is untouched.</p><div class="row wrap"><button class="btn primary" data-act="exitDemo">Exit demo</button><button class="btn ghost" data-act="resetDemo">Reset demo data</button></div>`
     : `<p class="small" style="margin-bottom:10px">Explore the app with clearly labelled sample data, kept completely separate from your real profile.</p><button class="btn ghost" data-act="enterDemo">Explore demo data</button>`);
 
-  h += acc('about', '🌸', 'About & privacy', `
+  h += acc('about', '🌸', `About & privacy <span class="pill plain" style="margin-left:6px">v${esc(V.version)}</span>`, `
+    <div class="version-card"><div><p class="eyebrow">Version</p><p class="vnum">${esc(V.version)}</p></div><p class="small" style="text-align:right">Updated<br>${V.date ? esc(fmtD(V.date, { month: 'short', day: 'numeric', year: 'numeric' })) : '—'}</p></div>
+    <div class="row wrap" style="margin-bottom:12px"><button class="btn sm ghost" data-act="checkUpdate">Check for updates</button><button class="btn sm ghost" data-act="whatsNew">What's new</button></div>
+    <p class="tiny" id="update-status" style="margin-bottom:12px" role="status"></p>
     <div class="stack small"><p><b>Project 150</b> is a motivational companion to MyFitnessPal. It doesn't set calorie targets, and MyFitnessPal stays your food tracker. There's no connection to MyFitnessPal — the button just opens it.</p>
     <p>No accounts, analytics, advertising or sharing. Data never leaves this device unless you export it. This is a personal app, not a medical device, and it doesn't claim medical-grade security.</p>
     <p>If food, weight or eating ever feels distressing, please reach out to a healthcare professional. You deserve support.</p>
     <p class="tiny">Data format v${C.SCHEMA}.</p></div>`);
+  h += `<p class="vfoot">Project 150 · v${esc(V.version)}</p>`;
   setTimeout(updatePersistStatus, 0);
   return h;
 }
@@ -934,6 +940,24 @@ const A = {
       <form data-submit="deleteAll"><label class="field"><span>Type DELETE to confirm</span><input name="confirm" type="text" autocomplete="off" autocapitalize="characters" required></label>
       <div class="stack"><button type="button" class="btn sage block" data-act="export" data-kind="json">Export a backup first</button><button class="btn danger block">Delete everything</button></div></form>`, 'Delete all data');
   },
+  whatsNew() { showWhatsNew(false); },
+  async checkUpdate() {
+    const out = $('#update-status');
+    const say = t => { if (out) out.textContent = t; };
+    if (!navigator.onLine) { say('You’re offline. Connect to the internet to check for updates.'); return; }
+    if (!('serviceWorker' in navigator) || location.protocol === 'file:') { say('Updates load automatically each time you open the page.'); return; }
+    say('Checking…');
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg) await reg.update();
+      const res = await fetch('version.js?check=' + Date.now(), { cache: 'no-store' });
+      const m = (await res.text()).match(/version:\s*'([^']+)'/);
+      const latest = m && m[1];
+      if (latest && latest !== V.version) { say('Version ' + latest + ' is available.'); showUpdateBanner(latest); }
+      else say('You’re on the latest version (' + V.version + ').');
+    } catch (e) { say('Couldn’t check right now. Try again in a moment.'); }
+  },
+  reloadApp() { location.reload(); },
   enterDemo() { try { localStorage.setItem(MODE_KEY, 'demo'); } catch (e) { /* ignore */ } demo = true; state = load(); save(); ui.tab = 'today'; history.replaceState(null, '', '#today'); render(); toast('Demo mode — sample data only'); },
   exitDemo() { try { localStorage.removeItem(MODE_KEY); } catch (e) { /* ignore */ } demo = false; state = load(); ui.tab = 'today'; history.replaceState(null, '', '#today'); render(); toast(state.profile.onboarded ? 'Back to your real profile' : 'Demo closed'); },
   resetDemo() { state = C.demoState(today()); save(); render(); toast('Demo data reset'); },
@@ -1137,9 +1161,37 @@ function tick() {
 setInterval(tick, 30000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
 
+/* ═════════════════════ version & updates ═════════════════════ */
+function showWhatsNew(justUpdated) {
+  const list = (V.changes || []).slice(0, justUpdated ? 1 : 5);
+  openModal(`${head(justUpdated ? 'Updated to ' + esc(V.version) : 'What\u2019s new')}
+    ${justUpdated ? '<p class="small" style="margin-bottom:10px">Your data is safe — updates never change it.</p>' : ''}
+    ${list.map(c => `<p class="eyebrow" style="margin-top:8px">Version ${esc(c.version)}${c.date ? ' · ' + esc(fmtD(c.date, { month: 'short', day: 'numeric', year: 'numeric' })) : ''}</p><ul class="changes">${c.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`).join('')}
+    <button class="btn primary block" style="margin-top:14px" data-act="closeModal">Lovely</button>`, 'What\u2019s new');
+}
+function showUpdateBanner(latest) {
+  if (document.getElementById('update-banner')) return;
+  const b = document.createElement('div');
+  b.id = 'update-banner'; b.className = 'warn-banner'; b.setAttribute('role', 'status');
+  b.style.background = 'var(--gold-tint)'; b.style.color = 'var(--ink)';
+  b.innerHTML = `✨ ${latest ? 'Version ' + esc(latest) : 'A new version'} is ready. <button class="linkbtn" data-act="reloadApp">Reload to update</button>`;
+  $('#banners').after(b);
+}
+function checkVersionSeen() {
+  let seen = null;
+  try { seen = localStorage.getItem(SEEN_KEY); localStorage.setItem(SEEN_KEY, V.version); } catch (e) { return; }
+  if (seen && seen !== V.version && state.profile.onboarded) setTimeout(() => { if (!modals.length) showWhatsNew(true); }, 600);
+}
+if ('serviceWorker' in navigator) {
+  // A new service worker took over (it activates straight away): offer a reload so the new files are used.
+  let hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) showUpdateBanner(); hadController = true; });
+}
+
 /* ═════════════════════ boot ═════════════════════ */
 render();
 tick();
+checkVersionSeen();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('Offline support unavailable', e)));
 }

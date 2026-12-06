@@ -1,8 +1,10 @@
 /* Offline support: precache the app shell, serve it cache-first, update in the
-   background. Bump VERSION whenever any file below changes. */
-const VERSION = 'p150-v3';
+   background. The cache is named after the version in version.js — bump it
+   there whenever any file below changes. */
+importScripts('./version.js');
+const VERSION = 'p150-' + self.APP_VERSION.version;
 const SHELL = [
-  './', './index.html', './core.js', './app.js', './manifest.webmanifest',
+  './', './index.html', './version.js', './core.js', './app.js', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
   ...['capybara', 'koala', 'llama', 'otter', 'owl', 'panda', 'penguin', 'redpanda', 'sloth'].map(m => `./assets/mascots/${m}.png`),
 ];
@@ -23,6 +25,7 @@ self.addEventListener('fetch', e => {
     return hit || net;
   }));
 });
+self.addEventListener('message', e => { if (e.data === 'version') e.source && e.source.postMessage({ version: self.APP_VERSION.version }); });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window' }).then(list => list.length ? list[0].focus() : self.clients.openWindow('./#today')));
