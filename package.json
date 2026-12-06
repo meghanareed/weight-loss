@@ -1,0 +1,12 @@
+{
+  "name": "project-150",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A private, mobile-first motivational companion to MyFitnessPal. No dependencies, no build step.",
+  "scripts": {
+    "start": "python3 -m http.server 8150",
+    "test": "node --test tests/core.test.js",
+    "e2e": "node tests/e2e.js",
+    "shots": "node tests/e2e.js --shots screenshots"
+  }
+}
