@@ -1,6 +1,6 @@
 /* Offline support: precache the app shell, serve it cache-first, update in the
    background. Bump VERSION whenever any file below changes. */
-const VERSION = 'p150-v1';
+const VERSION = 'p150-v3';
 const SHELL = [
   './', './index.html', './core.js', './app.js', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',

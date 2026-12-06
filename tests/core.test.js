@@ -300,3 +300,13 @@ test('demo data is labelled and never part of a real profile', () => {
   assert.equal(fresh().weights.length, 0);
   assert.equal(C.emptyState().weights.length, 0);
 });
+
+test('MyFitnessPal link opens the Android app with a website fallback', () => {
+  const p = C.emptyState().prefs;
+  const android = C.mfpLink(p, 'Mozilla/5.0 (Linux; Android 14; SM-S918B) Chrome/120 Mobile');
+  assert.equal(android.app, true);
+  assert.match(android.href, /^intent:#Intent;.*package=com\.myfitnesspal\.android;/);
+  assert.match(android.href, /S\.browser_fallback_url=https%3A%2F%2Fwww\.myfitnesspal\.com%2Ffood%2Fdiary;end$/);
+  assert.deepEqual(C.mfpLink(p, 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)'), { href: p.mfpUrl, app: false });
+  assert.equal(C.mfpLink(Object.assign({}, p, { mfpOpen: 'web' }), 'Android').app, false);
+});

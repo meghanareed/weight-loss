@@ -200,6 +200,7 @@
       snacks: [], triggers: [], exclusions: [],
       cycleNotes: false,
       mfpUrl: 'https://www.myfitnesspal.com/food/diary',
+      mfpOpen: 'app', // 'app': open the installed app where the platform allows it; 'web': always the website
       notifications: {
         enabled: false, quietStart: '21:30', quietEnd: '07:30', lastFired: {},
         morning: { on: false, time: '08:00' }, water: { on: false, time: '14:00' },
@@ -675,6 +676,20 @@
     return ev;
   }
 
+  /* MyFitnessPal link. On Android, Chrome's intent: URLs launch an installed app
+     by package name and fall back to the website if it isn't installed. iOS and
+     desktop browsers have no equivalent we can rely on, so they get the website
+     (iOS may still hand it to the app if the app claims that link). */
+  const MFP_ANDROID_PACKAGE = 'com.myfitnesspal.android';
+  function mfpLink(prefs, userAgent) {
+    const web = prefs.mfpUrl || 'https://www.myfitnesspal.com/food/diary';
+    if (prefs.mfpOpen !== 'web' && /Android/i.test(userAgent || '')) {
+      return { href: 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' + MFP_ANDROID_PACKAGE +
+        ';S.browser_fallback_url=' + encodeURIComponent(web) + ';end', app: true };
+    }
+    return { href: web, app: false };
+  }
+
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
   return {
@@ -690,6 +705,6 @@
     evaluateRewards, confirmMilestone, setRewardStatus, nextReward, previewProfileChange, applyProfileChange,
     messageContext, pickMessage, isPlateau,
     weekSummary, compareNeutral, inQuietHours, dueReminders,
-    exportBackup, validateBackup, weightsCSV, dailyCSV, journalCSV, demoState,
+    exportBackup, validateBackup, weightsCSV, dailyCSV, journalCSV, demoState, mfpLink, MFP_ANDROID_PACKAGE,
   };
 });
