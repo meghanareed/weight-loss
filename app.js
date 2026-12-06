@@ -262,8 +262,9 @@ function renderToday() {
   // MyFitnessPal
   const foodH = C.habitByKind(state, 'food');
   const foodDone = foodH && C.habitDone(state, foodH, t);
+  const mfp = C.mfpLink(state.prefs, navigator.userAgent);
   h += `<section class="card" aria-labelledby="mfp-h"><h2 class="h-card" id="mfp-h">Food log</h2>
-    <div class="mfp"><a class="btn ghost" style="flex:1" href="${esc(state.prefs.mfpUrl)}" target="_blank" rel="noopener noreferrer">Open MyFitnessPal <span aria-hidden="true">↗</span></a>
+    <div class="mfp"><a class="btn ghost" style="flex:1" href="${esc(mfp.href)}" ${mfp.app ? '' : 'target="_blank" rel="noopener noreferrer"'}>Open MyFitnessPal <span aria-hidden="true">↗</span></a>
     ${foodH ? `<button class="btn ${foodDone ? 'sage' : 'soft-sage'}" style="flex:1" role="switch" aria-checked="${!!foodDone}" data-act="habit" data-id="${foodH.id}">${foodDone ? '✓ Logged today' : 'I logged my food'}</button>` : ''}</div>
     <p class="tiny" style="margin-top:8px">Not connected to MyFitnessPal — this is a shortcut plus a manual check-off. No calorie targets here.</p></section>`;
 
@@ -610,6 +611,13 @@ function renderSettings() {
     <label class="field"><span>My common triggers</span><textarea data-change="list" data-key="triggers" placeholder="After work&#10;Scrolling at night">${esc(pr.triggers.join('\n'))}</textarea></label>
     <label class="field"><span>Foods I avoid (allergies, preferences)</span><textarea data-change="list" data-key="exclusions" placeholder="Peanuts">${esc(pr.exclusions.join('\n'))}</textarea></label>
     <p class="tiny">Snacks containing a food you avoid are left out of suggestions.</p>`);
+
+  h += acc('mfp', '📝', 'MyFitnessPal link', `
+    <label class="field"><span>The "Open MyFitnessPal" button opens…</span><select data-change="mfpOpen">
+      <option value="app" ${pr.mfpOpen !== 'web' ? 'selected' : ''}>The app if it's installed (Android), otherwise the website</option>
+      <option value="web" ${pr.mfpOpen === 'web' ? 'selected' : ''}>Always the website</option></select></label>
+    <label class="field"><span>Website page</span><input type="url" data-change="mfpUrl" value="${esc(pr.mfpUrl)}"></label>
+    <p class="tiny">On Android this launches the MyFitnessPal app directly, and opens the website if the app isn't installed. iPhones don't allow web apps to launch another app directly, so iPhone opens the website (iOS may pass it to the app). Either way this is only a shortcut — nothing is connected or shared.</p>`);
 
   h += acc('notify', '🔔', 'Reminders', `
     ${sw(n.enabled, 'notifyEnable', 'Gentle reminders', notifSupport ? (perm === 'granted' ? 'Notifications allowed in this browser.' : perm === 'denied' ? 'Notifications are blocked in browser settings — reminders will appear inside the app instead.' : 'You’ll be asked for permission. Reminders also appear inside the app.') : 'This browser doesn’t support notifications — reminders appear inside the app while it’s open.')}
@@ -1041,6 +1049,8 @@ const CH = {
   notifyTime(el) { const s = C.clone(state); s.prefs.notifications[el.dataset.key].time = el.value; delete s.prefs.notifications.lastFired[el.dataset.key]; commit(s); },
   notifyDay(el) { const s = C.clone(state); s.prefs.notifications.weekly.day = +el.value; commit(s); },
   quiet(el) { const s = C.clone(state); s.prefs.notifications[el.dataset.key] = el.value; commit(s); },
+  mfpOpen(el) { const s = C.clone(state); s.prefs.mfpOpen = el.value; commit(s); },
+  mfpUrl(el) { const v = el.value.trim(); if (!/^https:\/\//.test(v)) { toast('Please use a link starting with https://'); return; } const s = C.clone(state); s.prefs.mfpUrl = v; commit(s); },
   savingsTitle(el) { const s = C.clone(state); s.savings.title = el.value.trim() || 'Savings goal'; commit(s); },
   savingsTarget(el) { const v = parseFloat(el.value); if (!(v >= 0)) return; const s = C.clone(state); s.savings.target = v; commit(s); },
   rewardType(el) { const f = el.closest('form'); f.querySelectorAll('[data-show]').forEach(d => { d.hidden = d.dataset.show !== el.value; }); },

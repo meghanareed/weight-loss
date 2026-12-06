@@ -4,7 +4,7 @@ A private, mobile-first companion to MyFitnessPal for habits, rewards and long-t
 
 It's built like **My Book Selector** and the **Travel Field Guide**: plain HTML, CSS and JavaScript with no dependencies, no build step and no web fonts. It works offline once opened and runs straight from GitHub Pages. Add it to your phone's home screen and it opens like an app.
 
-MyFitnessPal is still your food tracker. Project 150 doesn't set calorie targets and isn't connected to MyFitnessPal. It gives you a button that opens MyFitnessPal and a box to tick when you've logged your food.
+MyFitnessPal is still your food tracker. Project 150 doesn't set calorie targets and isn't connected to MyFitnessPal. It gives you a button that opens MyFitnessPal and a box to tick when you've logged your food. On Android the button launches the MyFitnessPal app (or the website if the app isn't installed). On iPhone it opens the website, because iOS doesn't let web apps launch other apps directly.
 
 ## The five tabs
 
